@@ -109,11 +109,8 @@ La aplicación implementa un tema oscuro OLED (`#000000` como base) orientado a 
 | `/admin` | `AdminPanel.jsx` | `PrivateRoute` (`admin`) | Consola administrativa de 3 pestañas con `ChipNav`:<br>1. **Anuncios Publicados:** listado (`GET /admin/announcements`) con buscador en tiempo real y retiro definitivo con motivo obligatorio + opción de suspender usuario (`POST /admin/announcements/:id/remove`).<br>2. **Moderación:** cola priorizada por urgencia (`GET /admin/moderation-queue`), aprobar/restaurar (`PATCH /admin/announcements/:id/approve`) y rechazar con motivo + suspensión opcional (`POST /admin/announcements/:id/reject`).<br>3. **Reclamos de Matrícula:** tickets pendientes (`GET /admin/claim-tickets`) y resolución (`PATCH /admin/claim-tickets/:id/resolve`). |
 | `*` | `<Navigate to="/" />` | Público | Redirección al feed principal. |
 
-### 3.1 Brechas conocidas en la interfaz actual
-1. **Persistencia de lectura de notificaciones:** `NotificationContext.markAsRead` y `markAllAsRead` actualizan solo estado local (`read: true`) sin invocar aún `PATCH /notifications/:id/read` ni `PATCH /notifications/read-all`, mientras `NotificationsPanel` lee `is_read`.
-2. **Ruta SPA del aviso de privacidad:** `Register.jsx` enlaza a `/privacy` en lugar de apuntar a `${VITE_API_URL}/auth/privacy` o a una vista dedicada.
-3. **Comparativa visual dHash en Admin:** `AdminPanel.jsx` muestra el botón `"Ver comparación de imagen"` cuando existe `hash_match`, pero el modal comparativo aún no se renderiza salvo al abrir rechazo.
-4. **Valor de motivo de reporte:** `ReportModal.jsx` envía `reason: 'false'` mientras el enum de PostgreSQL (`report_reason_enum`) espera `'false_info'`.
+### 3.1 Estado de la interfaz (v1.0.0)
+Todos los flujos principales de la interfaz se encuentran operativos extremo a extremo: persistencia de lectura de notificaciones (`PATCH /notifications/:id/read` y `/read-all`), envío del motivo `'false_info'` alineado con `report_reason_enum`, enlace directo al aviso de privacidad en `/auth/privacy`, comparativa visual lado a lado de coincidencias dHash en `AdminPanel`, bloqueo de canales de contacto y vistas de `EntrepreneurDetails` para visitantes (con redirección a `/login`), y persistencia/visualización de valoraciones en feed y detalle.
 
 ---
 
