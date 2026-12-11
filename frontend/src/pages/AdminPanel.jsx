@@ -418,12 +418,17 @@ export default function AdminPanel() {
                               )}
                             </div>
 
-                            {announcement.hash_match && (
+                            {(announcement.matched_cloudinary_url || announcement.hash_match) && (
                             <div className="mt-2">
                               <button
                                 type="button"
                                 className="btn-cta-outline"
-                                onClick={() => setSelectedAnnouncement(announcement)}
+                                onClick={() => setSelectedAnnouncement(
+                                  selectedAnnouncement?.id === announcement.id
+                                    && selectedAnnouncement.showCompare
+                                    ? null
+                                    : { ...announcement, showCompare: true },
+                                )}
                                 style={{
                                   width: '100%',
                                   backgroundColor: 'transparent',
@@ -435,9 +440,66 @@ export default function AdminPanel() {
                                   cursor: 'pointer',
                                 }}
                               >
-                                Ver comparación de imagen
+                                {selectedAnnouncement?.id === announcement.id
+                                  && selectedAnnouncement.showCompare
+                                  ? 'Ocultar comparación de imagen'
+                                  : 'Ver comparación de imagen'}
                               </button>
                             </div>
+                            )}
+
+                            {selectedAnnouncement?.id === announcement.id
+                              && selectedAnnouncement.showCompare && (
+                              <div
+                                className="mt-3 p-2"
+                                style={{
+                                  backgroundColor: 'var(--bg-card)',
+                                  border: '1px solid var(--border)',
+                                  borderRadius: 'var(--radius-md)',
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: '1fr 1fr',
+                                    gap: '8px',
+                                  }}
+                                >
+                                  <div>
+                                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                                      Anuncio nuevo
+                                    </div>
+                                    <img
+                                      src={announcement.cloudinary_url || announcement.image_url}
+                                      alt="Imagen del anuncio nuevo"
+                                      style={{
+                                        width: '100%',
+                                        aspectRatio: '4 / 3',
+                                        objectFit: 'cover',
+                                        borderRadius: 'var(--radius-sm)',
+                                      }}
+                                    />
+                                  </div>
+                                  <div>
+                                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                                      Coincidencia previa (dHash)
+                                    </div>
+                                    <img
+                                      src={
+                                        announcement.matched_cloudinary_url
+                                        || announcement.hash_match
+                                      }
+                                      alt="Imagen existente similar"
+                                      style={{
+                                        width: '100%',
+                                        aspectRatio: '4 / 3',
+                                        objectFit: 'cover',
+                                        borderRadius: 'var(--radius-sm)',
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
                             )}
 
                             {selectedAnnouncement?.id === announcement.id
