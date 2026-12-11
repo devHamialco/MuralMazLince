@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import api from '../services/api';
 import Navbar from '../components/Navbar';
 
 // Checksum de matrícula - wireframes-spec:357-361
@@ -636,7 +637,12 @@ export default function Register() {
                 />
                 <span style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
                   <label htmlFor="privacy-accepted">He leído y acepto el</label>{' '}
-                  <a href="/privacy" target="_blank" style={{ color: 'var(--secondary)', textDecoration: 'underline' }}>
+                  <a
+                    href={`${api.baseURL}/auth/privacy`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'var(--secondary)', textDecoration: 'underline' }}
+                  >
                     Aviso de Privacidad
                   </a>
                 </span>

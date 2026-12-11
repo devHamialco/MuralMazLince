@@ -5,7 +5,7 @@ import { FiFlag, FiCheck, FiAlertCircle } from 'react-icons/fi';
 const REPORT_REASONS = [
   { value: 'offensive', label: 'Contenido ofensivo o inapropiado' },
   { value: 'spam', label: 'Spam o contenido duplicado' },
-  { value: 'false', label: 'Información falsa o engañosa' },
+  { value: 'false_info', label: 'Información falsa o engañosa' },
   { value: 'other', label: 'Otro motivo' },
 ];
 

@@ -62,27 +62,42 @@ export function NotificationProvider({ children }) {
   }, []);
 
   /**
-   * Marca una notificación específica como leída localmente.
-   * Debe llamarse después de que la API confirme el PATCH.
+   * Marca una notificación específica como leída en el backend y actualiza el estado local.
    *
    * @param {number} id - ID de la notificación.
-   * @returns {void}
+   * @returns {Promise<void>}
    */
-  const markAsRead = useCallback((id) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-    setUnreadCount((prev) => Math.max(0, prev - 1));
-  }, []);
+  const markAsRead = useCallback(async (id) => {
+    try {
+      await api.markNotificationRead(id);
+      setNotifications((prev) => {
+        const next = prev.map((n) => (
+          n.id === id ? { ...n, is_read: true, read: true } : n
+        ));
+        setUnreadCount(next.filter((n) => !n.is_read && !n.read).length);
+        return next;
+      });
+    } catch (err) {
+      logError('Failed to mark notification as read:', err.message);
+      showToast('No se pudo marcar la notificación como leída', 'error');
+    }
+  }, [showToast]);
 
   /**
-   * Marca todas las notificaciones como leídas y resetea `unreadCount` a 0.
-   * Debe llamarse después de que la API confirme el PATCH /notifications/read-all.
+   * Marca todas las notificaciones como leídas en el backend y resetea `unreadCount` a 0.
    *
-   * @returns {void}
+   * @returns {Promise<void>}
    */
-  const markAllAsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    setUnreadCount(0);
-  }, []);
+  const markAllAsRead = useCallback(async () => {
+    try {
+      await api.markAllNotificationsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true, read: true })));
+      setUnreadCount(0);
+    } catch (err) {
+      logError('Failed to mark all notifications as read:', err.message);
+      showToast('No se pudieron marcar las notificaciones como leídas', 'error');
+    }
+  }, [showToast]);
 
   /**
    * Vacía la lista de notificaciones y resetea el contador.
