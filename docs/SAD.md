@@ -1089,10 +1089,12 @@ Cada ADR documenta una decisión de diseño significativa con su contexto, las a
 
 ### 9.3 Estado de CI/CD
 
-El repositorio aún no contiene workflows en `.github/workflows/`. Las validaciones se ejecutan localmente mediante:
-1. Backend: `npm run lint`, `npm test` y `npm run test:integration` (requiere `docker compose up -d db`).
-2. Frontend: `npm run lint` y `npm run build`.
-3. Salud del servicio: `GET /health` verifica conexión activa a PostgreSQL (`SELECT 1`).
+El repositorio cuenta con el pipeline de integración continua [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), ejecutado automáticamente en cada `push` (`main` y `release/**`) y `pull_request` hacia `main` sobre Node.js 22:
+1. **`backend-unit`:** `npm ci`, `npm run lint` (ESLint Airbnb Base) y `npm test` (suites unitarias en `tests/unit` con cobertura).
+2. **`backend-integration`:** levanta un servicio efímero `postgres:15-alpine` en el puerto `5433` y ejecuta `npm run test:integration` contra `mural_maz_lince_test`.
+3. **`frontend`:** `npm ci`, `npm run lint` (ESLint Airbnb React) y `npm run build` (Vite 7).
+4. **`docker-build`:** verifica la construcción completa de la imagen productiva multi-stage definida en `backend/Dockerfile`.
+5. **Despliegue continuo y salud:** Railway despliega automáticamente desde `main` y verifica `GET /health` (`SELECT 1` contra PostgreSQL).
 
 ---
 
