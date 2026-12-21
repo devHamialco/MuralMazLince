@@ -33,7 +33,7 @@ El tablero físico tradicional del campus presenta limitaciones de espacio, vige
 | Cloudinary | `2.9.0` | Almacenamiento persistente y CDN para imágenes de anuncios, logos y avatares. |
 | Google Cloud Vision + `sharp` + `bad-words` | `5.3` / `0.34` / `3.0` | Moderación híbrida (SafeSearch, dHash perceptual 64-bit y filtro de texto). |
 | Jest + Supertest + ESLint (Airbnb) | `29.6` / `6.3` / `8.57` | Pruebas unitarias, integración de API y control de estilo de código. |
-| Docker + Railway | Multi-stage | Empaquetado unificado (frontend + backend) y despliegue continuo en producción. |
+| GitHub Actions + Docker + Railway | Multi-stage | Integración continua (lint, unit, integración con PostgreSQL 15 y build Docker) y despliegue continuo en producción. |
 
 ---
 
@@ -51,6 +51,7 @@ El sistema sigue una arquitectura monolítica modular en tres capas (SPA/PWA →
 | `frontend/` | Aplicación React 18 + Vite 7 (24 componentes reutilizables, 8 páginas, contextos de sesión/notificaciones, tema oscuro OLED y Service Worker v4). |
 | `docs/` | Especificaciones de ingeniería (`SRS`, `SAD`, `DDC`, `PMP`, `STP`), contrato OpenAPI (`swagger.json`) e imagen de portada. |
 | `tests/fixtures/` | Recursos compartidos para pruebas. |
+| `.github/workflows/ci.yml` | Pipeline de integración continua en GitHub Actions (lint, pruebas unitarias, integración contra PostgreSQL 15, build de frontend e imagen Docker). |
 | `docker-compose.yml` / `railway.json` | Orquestación local (PostgreSQL 15 + API) y configuración de despliegue en Railway. |
 
 ---
@@ -152,12 +153,11 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 
 ### 6.1. Estado actual
 - **Versión:** `v1.0.0` (En producción en Railway).
-- **Alcance completado:** Flujos completos de autenticación por roles, feed y detalle, perfiles multicontacto con privacidad garantizada, CRUD de proyectos/anuncios con compresión y recorte de imágenes, valoraciones y likes con umbral de intención, persistencia de notificaciones, reportes comunitarios, moderación híbrida con comparativa visual dHash, panel administrativo y pruebas unitarias/integración de backend.
+- **Alcance completado:** Flujos completos de autenticación por roles, feed y detalle, perfiles multicontacto con privacidad garantizada, CRUD de proyectos/anuncios con compresión y recorte de imágenes, valoraciones y likes con umbral de intención, persistencia de notificaciones, reportes comunitarios, moderación híbrida con comparativa visual dHash, panel administrativo, pruebas unitarias/integración de backend y pipeline CI/CD con GitHub Actions y Railway.
 
 ### 6.2. Limitaciones y mejoras futuras
 - **Pruebas automatizadas de frontend:** Actualmente el frontend valida mediante ESLint (Airbnb) y `vite build`; queda como mejora incorporar pruebas de componentes y E2E.
-- **CI/CD automatizado en GitHub Actions:** El despliegue continuo a producción ocurre automáticamente vía integración Railway ↔ `main`; queda pendiente añadir workflows de lint/test en `.github/workflows/`.
-- **Caché y analíticas históricas:** Adopción futura de caché en memoria (`ADR-08`) y gráficas de evolución temporal por proyecto.
+- **Caché y analíticas históricas:** Adopción futura de caché en memoria (`ADR-08`), limpieza en cascada de activos de Cloudinary al eliminar proyectos y gráficas de evolución temporal por proyecto.
 
 ---
 

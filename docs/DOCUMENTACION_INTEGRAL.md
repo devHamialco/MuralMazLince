@@ -269,9 +269,8 @@ Se liberó **Mural Maz Lince `v1.0.0`**, cumpliendo todos los objetivos específ
 - **Evidencia visual:** portada de la aplicación en [`docs/portada.jpeg`](portada.jpeg).
 
 ### 9.3. Limitaciones y oportunidades de mejora
-1. **Pruebas automatizadas de frontend:** incorporar Vitest + React Testing Library y pruebas E2E con Playwright.
-2. **CI/CD en GitHub Actions:** añadir workflows automáticos en `.github/workflows/` para ejecutar `lint`, `npm test` y `vite build` en cada Pull Request antes del despliegue automático en Railway.
-3. **Escalabilidad y analíticas:** implementar caché en memoria (`ADR-08`) si crece la concurrencia, limpieza de activos en Cloudinary al eliminar un proyecto completo en cascada, y gráficas históricas de métricas por proyecto.
+1. **Pruebas automatizadas de frontend:** incorporar Vitest + React Testing Library y pruebas E2E con Playwright para complementar el pipeline de GitHub Actions (`.github/workflows/ci.yml`).
+2. **Escalabilidad y analíticas:** implementar caché en memoria (`ADR-08`) si crece la concurrencia, limpieza de activos en Cloudinary al eliminar un proyecto completo en cascada, y gráficas históricas de métricas por proyecto.
 
 ---
 

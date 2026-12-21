@@ -12,7 +12,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 ## 2. Estrategia y suites reales
 
 ### Nivel 1 — Pruebas Unitarias (`backend/tests/unit/`)
-- **Herramienta y comando:** `npm test` en `backend/` (`jest --runInBand --passWithNoTests --coverage`).
+- **Herramienta y comando:** `npm test` en `backend/` (`jest tests/unit --runInBand --passWithNoTests --coverage`).
 - **Objetivo:** Verificar lógica pura y servicios críticos sin depender de base de datos ni red.
 - **Suites existentes (6 archivos):**
 
@@ -47,8 +47,8 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 - `NODE_ENV=test` (activa mocks automáticos de Cloudinary y Google Cloud Vision, desactiva rate limiter y jobs cron).
 - PostgreSQL en puerto `5433` (`docker compose up -d db`).
 - `DATABASE_URL=postgresql://postgres:password@localhost:5433/mural_maz_lince_test`.
-- Comandos reales desde `backend/`:
-  - `npm test` — pruebas unitarias con cobertura.
+- Comandos reales desde `backend/` (ejecutados también de forma automática en GitHub Actions mediante `.github/workflows/ci.yml`):
+  - `npm test` — pruebas unitarias (`tests/unit`) con cobertura.
   - `npm run migrate:test` — inicializa el esquema en la base de pruebas.
   - `npm run test:integration` — aprovisiona la base de pruebas, migra y ejecuta las 4 suites de integración.
   - `npm run lint` — ESLint (`airbnb-base`).

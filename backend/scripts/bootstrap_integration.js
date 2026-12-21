@@ -53,7 +53,19 @@ const runIntegrationTests = () => {
   const result = spawnSync(process.execPath, [jestCli, 'tests/integration', '--runInBand', '--verbose'], {
     cwd: backend,
     encoding: 'utf8',
+    env: {
+      ...process.env,
+      NODE_ENV: 'test',
+      DATABASE_URL: 'postgres://postgres:password@localhost:5433/mural_maz_lince_test',
+    },
   });
+
+  if (result.stdout) {
+    process.stdout.write(result.stdout);
+  }
+  if (result.stderr) {
+    process.stderr.write(result.stderr);
+  }
 
   const outDir = path.resolve(root, 'results');
   if (!fs.existsSync(outDir)) {
@@ -65,7 +77,7 @@ const runIntegrationTests = () => {
   console.log(`Integration results written to ${outFile}`);
   if (result.status !== 0) {
     console.error('Integration tests finished with failures.');
-    process.exit(result.status);
+    process.exit(result.status || 1);
   }
 };
 

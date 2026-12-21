@@ -6,7 +6,7 @@
     "scripts": {
         "start": "node src/app.js",
         "dev": "nodemon src/app.js",
-        "test": "jest --runInBand --passWithNoTests --coverage",
+        "test": "jest tests/unit --runInBand --passWithNoTests --coverage",
         "test:integration": "node scripts/bootstrap_integration.js",
         "admin:bootstrap": "node scripts/bootstrap_admin.js",
         "lint": "eslint src/**/*.js",

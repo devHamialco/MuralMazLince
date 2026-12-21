@@ -8,6 +8,7 @@ process.env.PORT = '0'
 process.env.NODE_ENV = 'test'
 
 const app = require('../../src/app')
+const pool = require('../../src/db').getPool()
 
 describe('Auth Flow Integration Tests', () => {
   let agent
@@ -18,6 +19,10 @@ describe('Auth Flow Integration Tests', () => {
     runTestMigrations()
     agent = request.agent(app)
   }, 120000)
+
+  afterAll(async () => {
+    await pool.end()
+  })
 
   test('Register student', async () => {
     const res = await agent.post('/auth/register/student').send({ matricula: '20240001' })
