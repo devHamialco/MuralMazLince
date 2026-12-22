@@ -36,5 +36,18 @@
     "react/require-default-props": ["error", { "functions": "defaultArguments" }],
     "react/jsx-one-expression-per-line": "off",
     "object-curly-newline": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/tests/**/*.{js,jsx}", "vite.config.js"],
+      "rules": {
+        "import/no-extraneous-dependencies": [
+          "error",
+          {
+            "devDependencies": true
+          }
+        ]
+      }
+    }
+  ]
 }

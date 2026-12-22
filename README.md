@@ -32,7 +32,7 @@ El tablero físico tradicional del campus presenta limitaciones de espacio, vige
 | PostgreSQL (`pg`) | `15` / `8.11` | Base de datos relacional (12 tablas, 8 ENUMs, SQL parametrizado sin ORM). |
 | Cloudinary | `2.9.0` | Almacenamiento persistente y CDN para imágenes de anuncios, logos y avatares. |
 | Google Cloud Vision + `sharp` + `bad-words` | `5.3` / `0.34` / `3.0` | Moderación híbrida (SafeSearch, dHash perceptual 64-bit y filtro de texto). |
-| Jest + Supertest + ESLint (Airbnb) | `29.6` / `6.3` / `8.57` | Pruebas unitarias, integración de API y control de estilo de código. |
+| Jest + Supertest + Vitest + ESLint (Airbnb) | `29.6` / `6.3` / `5.1` / `8.57` | Pruebas unitarias e integración de API, pruebas de componentes/flujos en React (Testing Library) y control de estilo de código. |
 | GitHub Actions + Docker + Railway | Multi-stage | Integración continua (lint, unit, integración con PostgreSQL 15 y build Docker) y despliegue continuo en producción. |
 
 ---
@@ -48,7 +48,7 @@ El sistema sigue una arquitectura monolítica modular en tres capas (SPA/PWA →
 | --- | --- |
 | `backend/` | API REST (Express 4, `pg`, autenticación JWT HttpOnly, moderación híbrida, Cloudinary, jobs `node-cron` y `Dockerfile` multi-stage). |
 | `backend/tests/` | Pruebas unitarias (`unit/`), pruebas de integración (`integration/`), guard de base de datos (`helpers/testDatabase.js`) y auditoría (`security/`). |
-| `frontend/` | Aplicación React 18 + Vite 7 (24 componentes reutilizables, 8 páginas, contextos de sesión/notificaciones, tema oscuro OLED y Service Worker v4). |
+| `frontend/` | Aplicación React 18 + Vite 7 (24 componentes reutilizables, 8 páginas, contextos de sesión/notificaciones, suites Vitest + Testing Library en `src/tests/`, tema oscuro OLED y Service Worker v4). |
 | `docs/` | Especificaciones de ingeniería (`SRS`, `SAD`, `DDC`, `PMP`, `STP`), contrato OpenAPI (`swagger.json`) e imagen de portada. |
 | `tests/fixtures/` | Recursos compartidos para pruebas. |
 | `.github/workflows/ci.yml` | Pipeline de integración continua en GitHub Actions (lint, pruebas unitarias, integración contra PostgreSQL 15, build de frontend e imagen Docker). |
@@ -120,10 +120,11 @@ npm run lint
 docker compose up -d db
 npm run test:integration
 
-# Frontend (lint + build de producción)
+# Frontend (lint + pruebas Vitest + build de producción)
 Set-Location frontend
 npm ci
 npm run lint
+npm test
 npm run build
 ```
 
@@ -153,10 +154,10 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 
 ### 6.1. Estado actual
 - **Versión:** `v1.0.0` (En producción en Railway).
-- **Alcance completado:** Flujos completos de autenticación por roles, feed y detalle, perfiles multicontacto con privacidad garantizada, CRUD de proyectos/anuncios con compresión y recorte de imágenes, valoraciones y likes con umbral de intención, persistencia de notificaciones, reportes comunitarios, moderación híbrida con comparativa visual dHash, panel administrativo, pruebas unitarias/integración de backend y pipeline CI/CD con GitHub Actions y Railway.
+- **Alcance completado:** Flujos completos de autenticación por roles, feed y detalle, perfiles multicontacto con privacidad garantizada, CRUD de proyectos/anuncios con compresión y recorte de imágenes, valoraciones y likes con umbral de intención, persistencia de notificaciones, reportes comunitarios, moderación híbrida con comparativa visual dHash, panel administrativo, pruebas automatizadas de backend (Jest + Supertest) y frontend (Vitest + React Testing Library), y pipeline CI/CD con GitHub Actions y Railway.
 
 ### 6.2. Limitaciones y mejoras futuras
-- **Pruebas automatizadas de frontend:** Actualmente el frontend valida mediante ESLint (Airbnb) y `vite build`; queda como mejora incorporar pruebas de componentes y E2E.
+- **Pruebas E2E en navegador real:** Complementar las suites de componentes con flujos E2E automatizados (Playwright).
 - **Caché y analíticas históricas:** Adopción futura de caché en memoria (`ADR-08`), limpieza en cascada de activos de Cloudinary al eliminar proyectos y gráficas de evolución temporal por proyecto.
 
 ---
@@ -169,7 +170,7 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 - **Arquitectura de Software (SAD v1.4):** [`docs/SAD.md`](docs/SAD.md)
 - **Diseño Detallado (DDC v1.4):** [`docs/DDC.md`](docs/DDC.md)
 - **Plan de Gestión del Proyecto (PMP v1.5):** [`docs/PMP.md`](docs/PMP.md)
-- **Plan de Pruebas (STP v1.1):** [`docs/STP.md`](docs/STP.md)
+- **Plan de Pruebas (STP v1.2):** [`docs/STP.md`](docs/STP.md)
 
 ---
 
