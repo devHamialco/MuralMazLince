@@ -1092,7 +1092,7 @@ Cada ADR documenta una decisión de diseño significativa con su contexto, las a
 El repositorio cuenta con el pipeline de integración continua [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), ejecutado automáticamente en cada `push` (`main` y `release/**`) y `pull_request` hacia `main` sobre Node.js 22:
 1. **`backend-unit`:** `npm ci`, `npm run lint` (ESLint Airbnb Base) y `npm test` (suites unitarias en `tests/unit` con cobertura).
 2. **`backend-integration`:** levanta un servicio efímero `postgres:15-alpine` en el puerto `5433` y ejecuta `npm run test:integration` contra `mural_maz_lince_test`.
-3. **`frontend`:** `npm ci`, `npm run lint` (ESLint Airbnb React) y `npm run build` (Vite 7).
+3. **`frontend`:** `npm ci`, `npm run lint` (ESLint Airbnb React), `npm test` (8 suites Vitest + React Testing Library) y `npm run build` (Vite 7).
 4. **`docker-build`:** verifica la construcción completa de la imagen productiva multi-stage definida en `backend/Dockerfile`.
 5. **Despliegue continuo y salud:** Railway despliega automáticamente desde `main` y verifica `GET /health` (`SELECT 1` contra PostgreSQL).
 

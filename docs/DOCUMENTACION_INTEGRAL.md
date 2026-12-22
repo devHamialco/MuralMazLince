@@ -232,14 +232,14 @@ El sistema de diseño ([`docs/DDC.md`](DDC.md) `v1.4` y [`frontend/src/styles/to
 ## 8. Pruebas y validación
 
 ### 8.1. Estrategia y entorno de pruebas
-Definida en [`docs/STP.md`](STP.md) (`v1.1`), se divide en tres niveles ejecutados bajo `NODE_ENV=test` (con mocks de Cloudinary y Google Cloud Vision, y base PostgreSQL dedicada `mural_maz_lince_test` en puerto `5433`):
-1. **Pruebas unitarias (`npm test`):** 6 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard` y `whatsappLink`.
-2. **Pruebas de integración (`npm run test:integration`):** 4 suites con Supertest en `backend/tests/integration/` (`auth.test.js`, `auth_flow.test.js`, `feed.test.js`, `moderation.test.js`) orquestadas por `scripts/bootstrap_integration.js`.
-3. **Validación estática y de build:** ESLint (Airbnb) en backend y frontend, más compilación de producción (`vite build`).
+Definida en [`docs/STP.md`](STP.md) (`v1.2`), se divide en tres niveles automatizados en local y en GitHub Actions (`.github/workflows/ci.yml`):
+1. **Pruebas unitarias de backend (`npm test`):** 6 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard` y `whatsappLink`.
+2. **Pruebas de integración de API (`npm run test:integration`):** 4 suites con Supertest en `backend/tests/integration/` (`auth.test.js`, `auth_flow.test.js`, `feed.test.js`, `moderation.test.js`) contra `mural_maz_lince_test` en puerto `5433`.
+3. **Pruebas automatizadas y build de frontend (`npm test`, `npm run lint`, `npm run build`):** 8 suites con Vitest + React Testing Library (`jsdom`) en `frontend/src/tests/` (27 tests), ESLint (Airbnb) y compilación de producción (`vite build`).
 
 ### 8.2. Casos de prueba y resultados
 - **Backend unitario e integración:** verifican registro transaccional y rollback ante fallos de BD, anti-enumeración en `/auth/login/check`, límites de 5 proyectos activos, umbral de intención en likes/métricas, reportes duplicados (`409`), resolución de categorías por nombre/ID, moderación con `bad-words` y timeout de Vision API, shadowban + restauración 48 h y ausencia de `whatsapp_number` en respuestas públicas.
-- **Frontend (`v1.0.0`):** `npx eslint` sin errores en todos los archivos modificados y `vite build` exitoso (90 módulos compilados).
+- **Frontend (`Vitest + Testing Library`):** 8 suites / 27 pruebas en verde verificando `ApiClient`, `AuthContext`, `NotificationContext`, `PrivateRoute`, `StarRating`, `LikeButton`, `ReportModal`, `AnnouncementCard`, `Login` y `AnnouncementDetail`, además de `eslint` sin errores y `vite build` exitoso (90 módulos compilados).
 - **Verificación en producción (Railway):** `GET https://muralmazlince.up.railway.app/health` respondió `HTTP 200` con `status: "ok"` y `dbConnected: true`; esquema y semillas inicializados y administrador aprovisionado mediante `admin:bootstrap`.
 
 ### 8.3. Incidencias y acciones correctivas
@@ -269,7 +269,7 @@ Se liberó **Mural Maz Lince `v1.0.0`**, cumpliendo todos los objetivos específ
 - **Evidencia visual:** portada de la aplicación en [`docs/portada.jpeg`](portada.jpeg).
 
 ### 9.3. Limitaciones y oportunidades de mejora
-1. **Pruebas automatizadas de frontend:** incorporar Vitest + React Testing Library y pruebas E2E con Playwright para complementar el pipeline de GitHub Actions (`.github/workflows/ci.yml`).
+1. **Pruebas E2E en navegador real:** incorporar flujos extremo a extremo con Playwright para complementar las suites de Jest, Supertest y Vitest ya integradas en `.github/workflows/ci.yml`.
 2. **Escalabilidad y analíticas:** implementar caché en memoria (`ADR-08`) si crece la concurrencia, limpieza de activos en Cloudinary al eliminar un proyecto completo en cascada, y gráficas históricas de métricas por proyecto.
 
 ---
@@ -309,5 +309,5 @@ Todos los artefactos técnicos detallados que respaldan esta documentación inte
 - **Anexo B — Documento de Arquitectura de Software (`SAD v1.4`):** [`docs/SAD.md`](SAD.md) (diagramas C4 L1–L3, esquema SQL completo, ER, diagramas de secuencia, ADRs y matriz `SAD ↔ SRS`).
 - **Anexo C — Documento de Diseño Detallado (`DDC v1.4`):** [`docs/DDC.md`](DDC.md) (tokens OLED, inventario de 24 componentes, pantallas, catálogo de API REST y trazabilidad `DDC ↔ SRS`).
 - **Anexo D — Plan de Gestión del Proyecto (`PMP v1.5`):** [`docs/PMP.md`](PMP.md) (cronograma, backlog por sprint, WBS, matriz de riesgos y control de cambios).
-- **Anexo E — Plan de Pruebas de Software (`STP v1.1`):** [`docs/STP.md`](STP.md) (estrategia, suites unitarias/integración y criterios de severidad).
+- **Anexo E — Plan de Pruebas de Software (`STP v1.2`):** [`docs/STP.md`](STP.md) (estrategia, suites unitarias/integración/frontend y criterios de severidad).
 - **Anexo F — Contrato OpenAPI 3.0 (`v1.1.0`, 33 rutas):** [`docs/swagger.json`](swagger.json).

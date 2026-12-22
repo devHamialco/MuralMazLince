@@ -91,7 +91,7 @@ jobs:
         run: npm run test:integration
 
   frontend:
-    name: Frontend · Lint & Production Build
+    name: Frontend · Lint, Vitest & Production Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -112,6 +112,9 @@ jobs:
 
       - name: Run ESLint (Airbnb React)
         run: npm run lint
+
+      - name: Run frontend test suites (Vitest + Testing Library)
+        run: npm test
 
       - name: Build production SPA/PWA bundle
         run: npm run build
