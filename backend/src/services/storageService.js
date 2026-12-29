@@ -88,8 +88,54 @@ async function deleteFromCloudinary(publicId) {
   });
 }
 
+/**
+ * Elimina múltiples activos de Cloudinary en modo best-effort (deduplicando
+ * y filtrando IDs vacíos). Si alguna destrucción individual falla, registra
+ * el error sin interrumpir el resto ni revertir operaciones ya confirmadas.
+ *
+ * @param {Array<string|null|undefined>} publicIds
+ * @returns {Promise<{ deleted: string[], failed: string[] }>}
+ */
+async function deleteManyFromCloudinary(publicIds = []) {
+  if (!Array.isArray(publicIds) || publicIds.length === 0) {
+    return { deleted: [], failed: [] };
+  }
+
+  const uniqueIds = [
+    ...new Set(
+      publicIds
+        .filter((id) => typeof id === 'string' && id.trim() !== '')
+        .map((id) => id.trim()),
+    ),
+  ];
+
+  if (uniqueIds.length === 0) {
+    return { deleted: [], failed: [] };
+  }
+
+  const settled = await Promise.allSettled(
+    uniqueIds.map((id) => deleteFromCloudinary(id)),
+  );
+
+  const deleted = [];
+  const failed = [];
+  settled.forEach((outcome, index) => {
+    const targetId = uniqueIds[index];
+    if (outcome.status === 'fulfilled') {
+      deleted.push(targetId);
+    } else {
+      failed.push(targetId);
+      // eslint-disable-next-line no-console
+      console.error(`Error al limpiar activo huérfano en Cloudinary (${targetId}):`, outcome.reason);
+    }
+  });
+
+  return { deleted, failed };
+}
+
 module.exports = {
   uploadToCloudinary,
   deleteFromCloudinary,
+  deleteManyFromCloudinary,
   decodeBase64Image,
 };

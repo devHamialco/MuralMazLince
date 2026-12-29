@@ -14,12 +14,13 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 ### Nivel 1 — Pruebas Unitarias (`backend/tests/unit/`)
 - **Herramienta y comando:** `npm test` en `backend/` (`jest tests/unit --runInBand --passWithNoTests --coverage`).
 - **Objetivo:** Verificar lógica pura y servicios críticos sin depender de base de datos ni red.
-- **Suites existentes (6 archivos):**
+- **Suites existentes (7 archivos):**
 
 | Archivo | Módulo cubierto |
 | --- | --- |
 | `adminBootstrap.test.js` | `scripts/bootstrap_admin.js` (`getAdminCredentials`, `provisionAdmin` con pool mockeado) |
 | `checksum.test.js` | `src/utils/checksum.js` (`isValidMatricula`: `/^2\d{7}$/`) |
+| `cloudinaryCleanup.test.js` | `src/services/storageService.js` (`deleteManyFromCloudinary`), `projectController.js` y `authController.js` (limpieza de logos, avatares e imágenes en cascada/rollback) |
 | `dhash.test.js` | `src/utils/dhash.js` y `src/utils/hammingDistance.js` (con buffers generados por `sharp`) |
 | `interactionService.test.js` | `src/services/interactionService.js` (`isAccidental`, umbral de 5000 ms) |
 | `testDatabaseGuard.test.js` | `tests/helpers/testDatabase.js` (`assertTestDatabase`, `isTestDatabaseUrl`) |

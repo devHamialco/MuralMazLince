@@ -1,7 +1,11 @@
 const db = require('../db');
 const { getProjectMetrics } = require('../services/metricsService');
 const { generateWaLink } = require('../services/whatsappLinkService');
-const { uploadToCloudinary, decodeBase64Image } = require('../services/storageService');
+const {
+  uploadToCloudinary,
+  deleteManyFromCloudinary,
+  decodeBase64Image,
+} = require('../services/storageService');
 
 /** Máximo de proyectos activos por emprendedor (SAD §6.1, RN-03). */
 const MAX_ACTIVE_PROJECTS = Number(
@@ -69,7 +73,6 @@ const createProject = async (req, res) => {
       resolvedCategoryId = catResult.rows.length > 0 ? catResult.rows[0].id : null;
     }
 
-    // Subir logo si se envió base64
     let logoUrl = null;
     let logoId = null;
     if (logoBase64) {
@@ -88,27 +91,34 @@ const createProject = async (req, res) => {
       }
     }
 
-    const result = await db.query(
-      `INSERT INTO projects (user_id, name, description, category_id, logo_url, logo_id)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id, name, description, category_id, logo_url, status, created_at`,
-      [
-        req.user.id,
-        name.trim(),
-        description || null,
-        resolvedCategoryId,
-        logoUrl,
-        logoId,
-      ],
-    );
-    return res.status(201).json({
-      message: 'Proyecto creado',
-      project: {
-        ...result.rows[0],
-        category_name: category || null,
-        announcements_count: 0,
-      },
-    });
+    try {
+      const result = await db.query(
+        `INSERT INTO projects (user_id, name, description, category_id, logo_url, logo_id)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, name, description, category_id, logo_url, status, created_at`,
+        [
+          req.user.id,
+          name.trim(),
+          description || null,
+          resolvedCategoryId,
+          logoUrl,
+          logoId,
+        ],
+      );
+      return res.status(201).json({
+        message: 'Proyecto creado',
+        project: {
+          ...result.rows[0],
+          category_name: category || null,
+          announcements_count: 0,
+        },
+      });
+    } catch (insertErr) {
+      if (logoId) {
+        await deleteManyFromCloudinary([logoId]);
+      }
+      throw insertErr;
+    }
   } catch (err) {
     return res.status(500).json({ error: 'Error al crear proyecto' });
   }
@@ -171,7 +181,18 @@ const updateProject = async (req, res) => {
     logo_base64: logoBase64, // eslint-disable-line camelcase
   } = req.body;
 
+  let newLogoId = null;
   try {
+    // Verificar propiedad y obtener logo_id actual antes de subir activos nuevos
+    const currentResult = await db.query(
+      'SELECT id, logo_id FROM projects WHERE id = $1 AND user_id = $2',
+      [req.params.id, req.user.id],
+    );
+    if (currentResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Proyecto no encontrado' });
+    }
+    const previousLogoId = currentResult.rows[0].logo_id;
+
     let resolvedCategoryId = categoryId || null;
     if (!resolvedCategoryId && category) {
       const catResult = await db.query(
@@ -182,7 +203,6 @@ const updateProject = async (req, res) => {
     }
 
     let newLogoUrl = null;
-    let newLogoId = null;
     if (logoBase64) {
       try {
         const buffer = decodeBase64Image(logoBase64);
@@ -221,10 +241,22 @@ const updateProject = async (req, res) => {
       updateParams,
     );
     if (result.rows.length === 0) {
+      if (newLogoId) {
+        await deleteManyFromCloudinary([newLogoId]);
+      }
       return res.status(404).json({ error: 'Proyecto no encontrado' });
     }
+
+    // Limpiar el logotipo anterior en Cloudinary solo cuando fue reemplazado con éxito
+    if (newLogoId && previousLogoId && previousLogoId !== newLogoId) {
+      await deleteManyFromCloudinary([previousLogoId]);
+    }
+
     return res.json({ message: 'Proyecto actualizado', project: result.rows[0] });
   } catch (err) {
+    if (newLogoId) {
+      await deleteManyFromCloudinary([newLogoId]);
+    }
     return res.status(500).json({ error: 'Error al actualizar proyecto' });
   }
 };
@@ -267,16 +299,38 @@ const updateProjectStatus = async (req, res) => {
 
 /**
  * DELETE /projects/:id — Eliminar proyecto (CASCADE borra anuncios) (RF-18).
+ * Recolecta previamente el logo del proyecto y las imágenes de sus anuncios
+ * para eliminarlos de Cloudinary tras confirmar el borrado en PostgreSQL.
  */
 const deleteProject = async (req, res) => {
   try {
-    const result = await db.query(
-      'DELETE FROM projects WHERE id = $1 AND user_id = $2 RETURNING id',
+    const projectCheck = await db.query(
+      'SELECT id, logo_id FROM projects WHERE id = $1 AND user_id = $2',
       [req.params.id, req.user.id],
     );
-    if (result.rows.length === 0) {
+    if (projectCheck.rows.length === 0) {
       return res.status(404).json({ error: 'Proyecto no encontrado' });
     }
+
+    const announcementsCheck = await db.query(
+      'SELECT cloudinary_id FROM announcements WHERE project_id = $1',
+      [req.params.id],
+    );
+
+    const deleteResult = await db.query(
+      'DELETE FROM projects WHERE id = $1 AND user_id = $2 RETURNING id, logo_id',
+      [req.params.id, req.user.id],
+    );
+    if (deleteResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Proyecto no encontrado' });
+    }
+
+    const orphanIds = [
+      deleteResult.rows[0].logo_id || projectCheck.rows[0].logo_id,
+      ...announcementsCheck.rows.map((row) => row.cloudinary_id),
+    ];
+    await deleteManyFromCloudinary(orphanIds);
+
     return res.json({ message: 'Proyecto eliminado' });
   } catch (err) {
     return res.status(500).json({ error: 'Error al eliminar proyecto' });
