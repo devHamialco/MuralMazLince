@@ -2,7 +2,11 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Filter = require('bad-words');
 const { isValidMatricula } = require('../utils/checksum');
-const { uploadToCloudinary, decodeBase64Image } = require('../services/storageService');
+const {
+  uploadToCloudinary,
+  deleteManyFromCloudinary,
+  decodeBase64Image,
+} = require('../services/storageService');
 const { generateWaLink } = require('../services/whatsappLinkService');
 const db = require('../db');
 
@@ -392,6 +396,7 @@ const updateProfile = async (req, res) => {
     profile_photo_base64: profilePhotoBase64,
   } = req.body;
 
+  let newPhotoId = null;
   try {
     if (displayName !== undefined) {
       if (!displayName || displayName.trim() === '') {
@@ -420,9 +425,18 @@ const updateProfile = async (req, res) => {
       await db.query('UPDATE users SET whatsapp_number = $1 WHERE id = $2', [fullWhatsapp, req.user.id]);
     }
 
+    // Consultar foto previa antes de reemplazarla para evitar activos huérfanos en Cloudinary
+    let previousPhotoId = null;
+    if (profilePhotoBase64) {
+      const existingProfile = await db.query(
+        'SELECT profile_photo_id FROM entrepreneur_profiles WHERE user_id = $1',
+        [req.user.id],
+      );
+      previousPhotoId = existingProfile.rows[0]?.profile_photo_id || null;
+    }
+
     // Subir nueva foto si se proporcionó base64
     let newPhotoUrl = null;
-    let newPhotoId = null;
     if (profilePhotoBase64) {
       try {
         const buffer = decodeBase64Image(profilePhotoBase64);
@@ -485,6 +499,10 @@ const updateProfile = async (req, res) => {
       req.user.id,
     ]);
 
+    if (newPhotoId && previousPhotoId && previousPhotoId !== newPhotoId) {
+      await deleteManyFromCloudinary([previousPhotoId]);
+    }
+
     const meRes = await db.query(`
       SELECT u.id, u.matricula, u.role, u.whatsapp_number,
              ep.display_name, ep.bio_short, ep.profile_photo_url,
@@ -500,6 +518,9 @@ const updateProfile = async (req, res) => {
       profile: profileRes.rows[0],
     });
   } catch (err) {
+    if (newPhotoId) {
+      await deleteManyFromCloudinary([newPhotoId]);
+    }
     return res.status(500).json({ error: 'Error al actualizar perfil' });
   }
 };

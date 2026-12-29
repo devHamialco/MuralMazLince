@@ -233,7 +233,7 @@ El sistema de diseño ([`docs/DDC.md`](DDC.md) `v1.4` y [`frontend/src/styles/to
 
 ### 8.1. Estrategia y entorno de pruebas
 Definida en [`docs/STP.md`](STP.md) (`v1.2`), se divide en tres niveles automatizados en local y en GitHub Actions (`.github/workflows/ci.yml`):
-1. **Pruebas unitarias de backend (`npm test`):** 6 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard` y `whatsappLink`.
+1. **Pruebas unitarias de backend (`npm test`):** 7 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `cloudinaryCleanup`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard` y `whatsappLink`.
 2. **Pruebas de integración de API (`npm run test:integration`):** 4 suites con Supertest en `backend/tests/integration/` (`auth.test.js`, `auth_flow.test.js`, `feed.test.js`, `moderation.test.js`) contra `mural_maz_lince_test` en puerto `5433`.
 3. **Pruebas automatizadas y build de frontend (`npm test`, `npm run lint`, `npm run build`):** 8 suites con Vitest + React Testing Library (`jsdom`) en `frontend/src/tests/` (27 tests), ESLint (Airbnb) y compilación de producción (`vite build`).
 
@@ -270,7 +270,7 @@ Se liberó **Mural Maz Lince `v1.0.0`**, cumpliendo todos los objetivos específ
 
 ### 9.3. Limitaciones y oportunidades de mejora
 1. **Pruebas E2E en navegador real:** incorporar flujos extremo a extremo con Playwright para complementar las suites de Jest, Supertest y Vitest ya integradas en `.github/workflows/ci.yml`.
-2. **Escalabilidad y analíticas:** implementar caché en memoria (`ADR-08`) si crece la concurrencia, limpieza de activos en Cloudinary al eliminar un proyecto completo en cascada, y gráficas históricas de métricas por proyecto.
+2. **Escalabilidad y analíticas:** implementar caché en memoria (`ADR-08`) si crece la concurrencia y gráficas históricas de métricas por proyecto.
 
 ---
 

@@ -158,7 +158,7 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 
 ### 6.2. Limitaciones y mejoras futuras
 - **Pruebas E2E en navegador real:** Complementar las suites de componentes con flujos E2E automatizados (Playwright).
-- **Caché y analíticas históricas:** Adopción futura de caché en memoria (`ADR-08`), limpieza en cascada de activos de Cloudinary al eliminar proyectos y gráficas de evolución temporal por proyecto.
+- **Caché y analíticas históricas:** Adopción futura de caché en memoria (`ADR-08`) y gráficas de evolución temporal por proyecto.
 
 ---
 
