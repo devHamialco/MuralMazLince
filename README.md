@@ -116,9 +116,10 @@ npm ci
 npm test
 npm run lint
 
-# Backend (integración contra PostgreSQL en puerto 5433)
+# Backend (integración + auditoría de seguridad WhatsApp contra PostgreSQL en puerto 5433)
 docker compose up -d db
 npm run test:integration
+npm run test:security
 
 # Frontend (lint + pruebas Vitest + build de producción)
 Set-Location frontend
@@ -170,7 +171,7 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 - **Arquitectura de Software (SAD v1.4):** [`docs/SAD.md`](docs/SAD.md)
 - **Diseño Detallado (DDC v1.4):** [`docs/DDC.md`](docs/DDC.md)
 - **Plan de Gestión del Proyecto (PMP v1.5):** [`docs/PMP.md`](docs/PMP.md)
-- **Plan de Pruebas (STP v1.2):** [`docs/STP.md`](docs/STP.md)
+- **Plan de Pruebas (STP v1.3):** [`docs/STP.md`](docs/STP.md)
 
 ---
 
