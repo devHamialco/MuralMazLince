@@ -232,9 +232,9 @@ El sistema de diseño ([`docs/DDC.md`](DDC.md) `v1.4` y [`frontend/src/styles/to
 ## 8. Pruebas y validación
 
 ### 8.1. Estrategia y entorno de pruebas
-Definida en [`docs/STP.md`](STP.md) (`v1.2`), se divide en tres niveles automatizados en local y en GitHub Actions (`.github/workflows/ci.yml`):
-1. **Pruebas unitarias de backend (`npm test`):** 7 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `cloudinaryCleanup`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard` y `whatsappLink`.
-2. **Pruebas de integración de API (`npm run test:integration`):** 4 suites con Supertest en `backend/tests/integration/` (`auth.test.js`, `auth_flow.test.js`, `feed.test.js`, `moderation.test.js`) contra `mural_maz_lince_test` en puerto `5433`.
+Definida en [`docs/STP.md`](STP.md) (`v1.3`), se divide en tres niveles automatizados en local y en GitHub Actions (`.github/workflows/ci.yml`):
+1. **Pruebas unitarias de backend (`npm test`):** 8 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `cloudinaryCleanup`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard`, `whatsappAudit` y `whatsappLink`.
+2. **Pruebas de integración y auditoría de seguridad de API (`npm run test:integration` y `npm run test:security`):** 4 suites con Supertest en `backend/tests/integration/` (`auth.test.js`, `auth_flow.test.js`, `feed.test.js`, `moderation.test.js`) más auditoría autenticada de privacidad `whatsapp_audit.js` (15 escenarios entre visitante, `ROL02`, `ROL03` y `ROL04`) contra `mural_maz_lince_test` en puerto `5433`.
 3. **Pruebas automatizadas y build de frontend (`npm test`, `npm run lint`, `npm run build`):** 8 suites con Vitest + React Testing Library (`jsdom`) en `frontend/src/tests/` (27 tests), ESLint (Airbnb) y compilación de producción (`vite build`).
 
 ### 8.2. Casos de prueba y resultados
@@ -309,5 +309,5 @@ Todos los artefactos técnicos detallados que respaldan esta documentación inte
 - **Anexo B — Documento de Arquitectura de Software (`SAD v1.4`):** [`docs/SAD.md`](SAD.md) (diagramas C4 L1–L3, esquema SQL completo, ER, diagramas de secuencia, ADRs y matriz `SAD ↔ SRS`).
 - **Anexo C — Documento de Diseño Detallado (`DDC v1.4`):** [`docs/DDC.md`](DDC.md) (tokens OLED, inventario de 24 componentes, pantallas, catálogo de API REST y trazabilidad `DDC ↔ SRS`).
 - **Anexo D — Plan de Gestión del Proyecto (`PMP v1.5`):** [`docs/PMP.md`](PMP.md) (cronograma, backlog por sprint, WBS, matriz de riesgos y control de cambios).
-- **Anexo E — Plan de Pruebas de Software (`STP v1.2`):** [`docs/STP.md`](STP.md) (estrategia, suites unitarias/integración/frontend y criterios de severidad).
+- **Anexo E — Plan de Pruebas de Software (`STP v1.3`):** [`docs/STP.md`](STP.md) (estrategia, suites unitarias/integración/seguridad/frontend y criterios de severidad).
 - **Anexo F — Contrato OpenAPI 3.0 (`v1.1.0`, 33 rutas):** [`docs/swagger.json`](swagger.json).

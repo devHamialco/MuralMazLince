@@ -1,20 +1,20 @@
-# Software Test Plan (STP) v1.2
+# Software Test Plan (STP) v1.3
 **Proyecto:** Mural Maz Lince
-**Estado:** Implementado en backend (pruebas unitarias + integración) y frontend (Vitest + React Testing Library + lint + build)
+**Estado:** Implementado en backend (unitarias + integración + auditoría de seguridad autenticada) y frontend (Vitest + React Testing Library + lint + build)
 **Referencia:** PMP v1.5 · SRS v1.5 · SAD v1.4 · DDC v1.4
 
 ## 1. Introducción
 Este documento describe la estrategia real de pruebas implementada en Mural Maz Lince para validar el backend (Node.js/Express + PostgreSQL), el frontend (React 18 + Vite 7), la seguridad de privacidad del número de WhatsApp y las reglas de negocio críticas.
 
-- **Alcance implementado:** Pruebas unitarias de backend (Jest), pruebas de integración de API (Jest + Supertest contra PostgreSQL dedicado `mural_maz_lince_test`), pruebas automatizadas de componentes, contextos y páginas en frontend (Vitest + React Testing Library sobre `jsdom`), y validaciones estáticas (`eslint` Airbnb + `vite build`).
-- **Pendiente / fuera de alcance actual:** Pruebas E2E en navegador real (Playwright) y completar el login automático en el script de auditoría `backend/tests/security/whatsapp_audit.js`.
+- **Alcance implementado:** Pruebas unitarias de backend (Jest), pruebas de integración de API (Jest + Supertest contra PostgreSQL dedicado `mural_maz_lince_test`), auditoría automatizada de privacidad de WhatsApp (`npm run test:security` autenticando sesiones reales `ROL02`, `ROL03` y `ROL04`), pruebas automatizadas de componentes, contextos y páginas en frontend (Vitest + React Testing Library sobre `jsdom`), y validaciones estáticas (`eslint` Airbnb + `vite build`).
+- **Pendiente / fuera de alcance actual:** Pruebas E2E en navegador real (Playwright).
 
 ## 2. Estrategia y suites reales
 
 ### Nivel 1 — Pruebas Unitarias (`backend/tests/unit/`)
 - **Herramienta y comando:** `npm test` en `backend/` (`jest tests/unit --runInBand --passWithNoTests --coverage`).
 - **Objetivo:** Verificar lógica pura y servicios críticos sin depender de base de datos ni red.
-- **Suites existentes (7 archivos):**
+- **Suites existentes (8 archivos):**
 
 | Archivo | Módulo cubierto |
 | --- | --- |
@@ -24,6 +24,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 | `dhash.test.js` | `src/utils/dhash.js` y `src/utils/hammingDistance.js` (con buffers generados por `sharp`) |
 | `interactionService.test.js` | `src/services/interactionService.js` (`isAccidental`, umbral de 5000 ms) |
 | `testDatabaseGuard.test.js` | `tests/helpers/testDatabase.js` (`assertTestDatabase`, `isTestDatabaseUrl`) |
+| `whatsappAudit.test.js` | `tests/security/whatsapp_audit.js` (extracción de cookies `HttpOnly`, inspección recursiva `whatsapp_number` vs. `wa.me` y ejecución completa sobre 15 verificaciones) |
 | `whatsappLink.test.js` | `src/services/whatsappLinkService.js` (`generateWaLink`) |
 
 - **Meta de cobertura:** 100% en módulos críticos (`checksum.js`, `dhash.js`, `whatsappLinkService.js`, `interactionService.js`) y ≥ 70% global en `backend/src/`.
@@ -55,7 +56,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 | `Login.test.jsx` | `pages/Login.jsx` (validación de matrícula `2XXXXXXX`, login directo de estudiante y chequeo proactivo `/auth/login/check` para emprendedor). |
 | `AnnouncementDetail.test.jsx` | `pages/AnnouncementDetail.jsx` (privacidad de canales de contacto ante visitantes vs. enlaces protegidos `wa.me`/Instagram, likes y rating autenticado). |
 
-- **Auditoría de WhatsApp:** `backend/tests/security/whatsapp_audit.js` verifica 9 endpoints contra exposición de `whatsapp_number` en texto plano. *Nota técnica:* `setupAuthCookies()` actualmente retorna cookies vacías (stub); la validación autenticada se cubre en `integration/feed.test.js` y en `AnnouncementDetail.test.jsx`.
+- **Auditoría de WhatsApp (`MET-07` / `RNF-04`):** `backend/tests/security/whatsapp_audit.js` (`npm run test:security`) autentica sesiones reales con cookies `HttpOnly` para `ROL02` (estudiante registrado), `ROL03` (emprendedor con proyecto y anuncio sembrados) y `ROL04` (administrador), y audita **15 escenarios** (`public`, `ROL02`, `ROL03`, `ROL04`, incluyendo `/projects/public/:id`, `/auth/profile/:id`, `/projects/metrics` y `/admin/announcements`), verificando códigos HTTP esperados y cero fugas de `whatsapp_number` o teléfonos en texto plano fuera de enlaces legítimos `https://wa.me/`.
 
 ## 3. Entorno de pruebas
 - `NODE_ENV=test` (activa mocks automáticos de Cloudinary y Google Cloud Vision, desactiva rate limiter y jobs cron).
@@ -65,6 +66,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
   - `npm test` — pruebas unitarias (`tests/unit`) con cobertura.
   - `npm run migrate:test` — inicializa el esquema en la base de pruebas.
   - `npm run test:integration` — aprovisiona la base de pruebas, migra y ejecuta las 4 suites de integración.
+  - `npm run test:security` — levanta la API efímera contra `mural_maz_lince_test`, autentica los 3 roles y ejecuta las 15 verificaciones de privacidad de WhatsApp (`MET-07`).
   - `npm run lint` — ESLint (`airbnb-base`).
 - Comandos reales desde `frontend/` (integrados también en `.github/workflows/ci.yml`):
   - `npm test` — ejecuta las 8 suites con Vitest + React Testing Library (`jsdom`).

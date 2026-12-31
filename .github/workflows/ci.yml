@@ -90,6 +90,15 @@ jobs:
           VISION_MOCK: 'true'
         run: npm run test:integration
 
+      - name: Run WhatsApp privacy security audit (MET-07)
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci_integration_test_secret_min_32_chars
+          DATABASE_URL: postgres://postgres:password@localhost:5433/mural_maz_lince_test
+          CLOUDINARY_MOCK: 'true'
+          VISION_MOCK: 'true'
+        run: npm run test:security
+
   frontend:
     name: Frontend · Lint, Vitest & Production Build
     runs-on: ubuntu-latest
