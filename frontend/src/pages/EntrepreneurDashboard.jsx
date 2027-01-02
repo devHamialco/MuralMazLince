@@ -31,6 +31,7 @@ import ProjectEditModal from '../components/ProjectEditModal';
 import AnnouncementForm from '../components/AnnouncementForm';
 import AnnouncementEditModal from '../components/AnnouncementEditModal';
 import NotificationsPanel from '../components/NotificationsPanel';
+import AnalyticsPanel from '../components/AnalyticsPanel';
 import StatusBadge from '../components/StatusBadge';
 import CategoryBadge from '../components/CategoryBadge';
 import ImageUploader from '../components/ImageUploader';
@@ -46,6 +47,7 @@ const MAX_ACTIVE_PROJECTS = 5;
 const TABS = {
   PROJECTS: 'projects',
   ANNOUNCEMENTS: 'announcements',
+  ANALYTICS: 'analytics',
   NOTIFICATIONS: 'notifications',
   PROFILE: 'profile',
 };
@@ -53,6 +55,7 @@ const TABS = {
 const TAB_OPTIONS = [
   { label: 'Mis Proyectos', value: TABS.PROJECTS },
   { label: 'Mis Anuncios', value: TABS.ANNOUNCEMENTS },
+  { label: 'Analíticas', value: TABS.ANALYTICS },
   { label: 'Notificaciones', value: TABS.NOTIFICATIONS },
   { label: 'Mi Perfil', value: TABS.PROFILE },
 ];
@@ -1153,6 +1156,9 @@ export default function EntrepreneurDashboard() {
   const [activeTab, setActiveTab] = useState(TABS.PROJECTS);
   const [projects, setProjects] = useState([]);
   const [metrics, setMetrics] = useState(EMPTY_METRICS);
+  const [analytics, setAnalytics] = useState(null);
+  const [analyticsWindow, setAnalyticsWindow] = useState(14);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -1226,7 +1232,7 @@ export default function EntrepreneurDashboard() {
 
     const [projectsResult, metricsResult] = await Promise.allSettled([
       api.getProjects(),
-      api.getMetrics(),
+      api.getMetrics(analyticsWindow),
     ]);
 
     if (!isMountedRef.current || requestId !== latestRequestRef.current) return;
@@ -1251,12 +1257,31 @@ export default function EntrepreneurDashboard() {
 
     if (metricsResult.status === 'fulfilled') {
       setMetrics(metricsResult.value.data.metrics || EMPTY_METRICS);
+      setAnalytics(metricsResult.value.data.analytics || null);
     } else {
       console.error('Error loading metrics:', metricsResult.reason);
     }
 
     setLoading(false);
-  }, [handleLoadProjectAnnouncements]);
+  }, [handleLoadProjectAnnouncements, analyticsWindow]);
+
+  const handleChangeAnalyticsWindow = useCallback(async (nextDays) => {
+    setAnalyticsWindow(nextDays);
+    setAnalyticsLoading(true);
+    try {
+      const response = await api.getMetrics(nextDays);
+      if (isMountedRef.current) {
+        setMetrics(response.data.metrics || EMPTY_METRICS);
+        setAnalytics(response.data.analytics || null);
+      }
+    } catch (err) {
+      console.error('Error refreshing analytics window:', err);
+    } finally {
+      if (isMountedRef.current) {
+        setAnalyticsLoading(false);
+      }
+    }
+  }, []);
 
   const handleRetryNotifications = useCallback(() => {
     loadNotificationsRef.current?.();
@@ -1266,6 +1291,7 @@ export default function EntrepreneurDashboard() {
     isMountedRef.current = true;
     setProjects([]);
     setMetrics(EMPTY_METRICS);
+    setAnalytics(null);
     setProjectAnnouncements({});
     fetchProjects();
     loadNotificationsRef.current?.();
@@ -1806,6 +1832,19 @@ export default function EntrepreneurDashboard() {
               onSelectProject={setSelectedProject}
               creatingAnnouncement={creatingAnnouncement}
               onSubmitAnnouncement={handleCreateAnnouncement}
+            />
+          )}
+
+          {activeTab === TABS.ANALYTICS && (
+            <AnalyticsPanel
+              analytics={analytics}
+              loading={loading || analyticsLoading}
+              windowDays={analyticsWindow}
+              onWindowChange={handleChangeAnalyticsWindow}
+              onCreateProject={() => {
+                setActiveTab(TABS.PROJECTS);
+                setIsCreatingProject(true);
+              }}
             />
           )}
 

@@ -1,5 +1,5 @@
 const db = require('../db');
-const { getProjectMetrics } = require('../services/metricsService');
+const { getProjectMetrics, getEntrepreneurAnalytics } = require('../services/metricsService');
 const { generateWaLink } = require('../services/whatsappLinkService');
 const {
   uploadToCloudinary,
@@ -338,35 +338,14 @@ const deleteProject = async (req, res) => {
 };
 
 /**
- * GET /projects/metrics — Métricas agregadas de todos los proyectos del emprendedor (RF-24).
- * Usa subqueries separadas para evitar el producto cartesiano del JOIN original.
+ * GET /projects/metrics — Métricas agregadas y series analíticas del emprendedor (RF-24).
+ * Acepta `?days=7|14|30` (default 14) manteniendo retrocompatibilidad con `metrics`.
  */
 const getAggregatedMetrics = async (req, res) => {
   try {
-    const annResult = await db.query(
-      `SELECT COALESCE(SUM(sub.likes_count), 0)::int AS total_likes,
-              COALESCE(AVG(NULLIF(sub.avg_rating, 0)), 0)::numeric(3,2) AS avg_rating,
-              COUNT(*)::int AS total_announcements
-       FROM (
-         SELECT a.id,
-                (SELECT COUNT(*) FROM likes WHERE announcement_id = a.id AND reverted_at IS NULL AND is_accidental = false) AS likes_count,
-                (SELECT COALESCE(AVG(stars), 0) FROM ratings WHERE announcement_id = a.id AND reverted_at IS NULL AND is_accidental = false) AS avg_rating
-         FROM announcements a
-         JOIN projects p ON p.id = a.project_id
-         WHERE p.user_id = $1
-       ) sub`,
-      [req.user.id],
-    );
-
-    const row = annResult.rows[0];
+    const payload = await getEntrepreneurAnalytics(req.user.id, req.query.days);
     res.set('Cache-Control', 'no-store');
-    return res.json({
-      metrics: {
-        total_likes: Number(row.total_likes) || 0,
-        avg_rating: Number(row.avg_rating) || 0,
-        total_announcements: Number(row.total_announcements) || 0,
-      },
-    });
+    return res.json(payload);
   } catch (err) {
     return res.status(500).json({ error: 'Error al obtener métricas' });
   }

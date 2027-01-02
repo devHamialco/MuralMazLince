@@ -8,3 +8,4 @@ export { default as ImageUploader } from './ImageUploader';
 export { default as ImageCropper } from './ImageCropper';
 export { default as ReportModal } from './ReportModal';
 export { default as ToastNotification } from './ToastNotification';
+export { default as AnalyticsPanel } from './AnalyticsPanel';

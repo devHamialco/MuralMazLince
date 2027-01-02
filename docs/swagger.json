@@ -958,17 +958,30 @@
         "tags": [
           "projects"
         ],
-        "summary": "Métricas agregadas del emprendedor",
-        "description": "Devuelve las métricas agregadas (`total_likes`, `avg_rating`, `total_announcements`) de todos los proyectos del emprendedor autenticado, excluyendo interacciones accidentales (`is_accidental = TRUE`) y revertidas. **RF-14, RF-24.**",
+        "summary": "Métricas agregadas y analíticas históricas del emprendedor",
+        "description": "Devuelve las métricas agregadas (`total_likes`, `avg_rating`, `total_announcements`) y series analíticas (`timeline` diaria de 7, 14 o 30 días, `projects_breakdown` y `ratings_distribution` de 1 a 3 estrellas) del emprendedor autenticado, excluyendo interacciones accidentales (`is_accidental = TRUE`) y revertidas. **RF-14, RF-24.**",
         "operationId": "getEntrepreneurMetrics",
         "security": [
           {
             "cookieAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Ventana temporal en días para la serie histórica (7, 14 o 30; por defecto 14).",
+            "schema": {
+              "type": "integer",
+              "enum": [7, 14, 30],
+              "default": 14
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Métricas agregadas del emprendedor."
+            "description": "Métricas agregadas y series analíticas del emprendedor."
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
