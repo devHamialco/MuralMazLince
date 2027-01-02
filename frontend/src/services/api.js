@@ -357,12 +357,14 @@ class ApiClient {
   }
 
   /**
-   * Obtiene métricas agregadas de todos los proyectos del emprendedor (RF-24).
+   * Obtiene métricas agregadas y analíticas históricas de los proyectos del emprendedor (RF-24).
    *
-  * @returns {Promise<{data: object, status: number}>} Métricas agregadas del emprendedor.
+   * @param {number} [days=14] - Ventana temporal en días (7, 14 o 30).
+   * @returns {Promise<{data: object, status: number}>} Métricas agregadas y series analíticas.
    */
-  async getMetrics() {
-    return this.request('/projects/metrics');
+  async getMetrics(days = 14) {
+    const query = days ? `?days=${encodeURIComponent(days)}` : '';
+    return this.request(`/projects/metrics${query}`);
   }
 
   /**

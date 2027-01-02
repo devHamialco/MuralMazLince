@@ -15,7 +15,7 @@ El tablero físico tradicional del campus presenta limitaciones de espacio, vige
 - **Feed público y exploración:** Catálogo de anuncios activos con distribución equitativa (barajado Fisher-Yates), vista de detalle y filtrado por 14 categorías normalizadas para usuarios autenticados.
 - **Autenticación por roles con cookies HttpOnly:** Visitantes sin cuenta, estudiantes registrados (matrícula de 8 dígitos), emprendedores (matrícula + contraseña + perfil multicontacto) y administradores, con verificación proactiva de credenciales (`POST /auth/login/check`) y flujo de reclamo de matrícula.
 - **Privacidad y contacto multicanal:** Generación dinámica de enlaces `wa.me` en el servidor (el número nunca se expone en texto plano), más soporte opcional de Instagram y ubicación física en campus. Todos los canales de contacto y vistas de detalle de proyecto/emprendedor requieren sesión activa.
-- **Panel del emprendedor:** Gestión de hasta 5 proyectos activos y 3 anuncios activos/en revisión por proyecto, compresión client-side (`≤ 500 KB / 1200 px`), recorte interactivo de imágenes (4:3 para anuncios, circular 1:1 para avatares/logos), métricas con umbral de intención (5 s), notificaciones internas con persistencia de lectura y edición de perfil.
+- **Panel del emprendedor:** Gestión de hasta 5 proyectos activos y 3 anuncios activos/en revisión por proyecto, compresión client-side (`≤ 500 KB / 1200 px`), recorte interactivo de imágenes (4:3 para anuncios, circular 1:1 para avatares/logos), métricas y gráficas interactivas SVG de evolución temporal (7/14/30 días), comparativa por proyecto y distribución de calificaciones con umbral de intención (5 s), notificaciones internas con persistencia de lectura y edición de perfil.
 - **Moderación híbrida y panel administrativo:** Pipeline opcional de análisis de imágenes (Google Cloud Vision), filtro de lenguaje (`bad-words`) y detección de duplicados perceptuales (dHash con comparativa visual lado a lado), reportes comunitarios con alerta de urgencia y shadowban temporal automático, retiro de anuncios publicados y resolución de reclamos de matrícula.
 
 ---
@@ -48,7 +48,7 @@ El sistema sigue una arquitectura monolítica modular en tres capas (SPA/PWA →
 | --- | --- |
 | `backend/` | API REST (Express 4, `pg`, autenticación JWT HttpOnly, moderación híbrida, Cloudinary, jobs `node-cron` y `Dockerfile` multi-stage). |
 | `backend/tests/` | Pruebas unitarias (`unit/`), pruebas de integración (`integration/`), guard de base de datos (`helpers/testDatabase.js`) y auditoría (`security/`). |
-| `frontend/` | Aplicación React 18 + Vite 7 (24 componentes reutilizables, 8 páginas, contextos de sesión/notificaciones, suites Vitest + Testing Library en `src/tests/`, tema oscuro OLED y Service Worker v4). |
+| `frontend/` | Aplicación React 18 + Vite 7 (25 componentes reutilizables incluyendo gráficas SVG `AnalyticsPanel`, 8 páginas, contextos de sesión/notificaciones, suites Vitest + Testing Library en `src/tests/`, tema oscuro OLED y Service Worker v4). |
 | `docs/` | Especificaciones de ingeniería (`SRS`, `SAD`, `DDC`, `PMP`, `STP`), contrato OpenAPI (`swagger.json`) e imagen de portada. |
 | `tests/fixtures/` | Recursos compartidos para pruebas. |
 | `.github/workflows/ci.yml` | Pipeline de integración continua en GitHub Actions (lint, pruebas unitarias, integración contra PostgreSQL 15, build de frontend e imagen Docker). |
@@ -142,7 +142,7 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 - Feed principal con tarjetas 4:3, filtros de categoría y acciones rápidas.
 - Detalle de anuncio con enlaces protegidos de contacto, calificación (1–3 estrellas), likes y reportes confidenciales.
 - Vistas de proyecto y perfil de emprendedor (`/proyecto/:id`, `/emprendedor/:id`).
-- Panel de emprendedor de 4 pestañas (Proyectos, Anuncios, Notificaciones, Mi Perfil) y consola administrativa de 3 pestañas (Anuncios Publicados, Moderación con comparativa dHash, Reclamos de Matrícula).
+- Panel de emprendedor de 5 pestañas (Proyectos, Anuncios, Analíticas con gráficas SVG, Notificaciones, Mi Perfil) y consola administrativa de 3 pestañas (Anuncios Publicados, Moderación con comparativa dHash, Reclamos de Matrícula).
 
 ### 5.2. Acceso al producto
 - **Aplicación en producción (Railway):** https://muralmazlince.up.railway.app
@@ -159,7 +159,7 @@ La vista principal del mural se muestra en la portada superior ([`docs/portada.j
 
 ### 6.2. Limitaciones y mejoras futuras
 - **Pruebas E2E en navegador real:** Complementar las suites de componentes con flujos E2E automatizados (Playwright).
-- **Caché y analíticas históricas:** Adopción futura de caché en memoria (`ADR-08`) y gráficas de evolución temporal por proyecto.
+- **Caché en memoria:** Adopción futura de caché en memoria (`ADR-08`) si crece significativamente la concurrencia de lectura del feed público.
 
 ---
 

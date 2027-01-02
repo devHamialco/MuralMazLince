@@ -233,13 +233,13 @@ El sistema de diseño ([`docs/DDC.md`](DDC.md) `v1.4` y [`frontend/src/styles/to
 
 ### 8.1. Estrategia y entorno de pruebas
 Definida en [`docs/STP.md`](STP.md) (`v1.3`), se divide en tres niveles automatizados en local y en GitHub Actions (`.github/workflows/ci.yml`):
-1. **Pruebas unitarias de backend (`npm test`):** 8 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `cloudinaryCleanup`, `dhash`/`hammingDistance`, `interactionService`, `testDatabaseGuard`, `whatsappAudit` y `whatsappLink`.
+1. **Pruebas unitarias de backend (`npm test`):** 9 suites en `backend/tests/unit/` cubriendo `adminBootstrap`, `checksum`, `cloudinaryCleanup`, `dhash`/`hammingDistance`, `interactionService`, `metricsService`, `testDatabaseGuard`, `whatsappAudit` y `whatsappLink`.
 2. **Pruebas de integración y auditoría de seguridad de API (`npm run test:integration` y `npm run test:security`):** 4 suites con Supertest en `backend/tests/integration/` (`auth.test.js`, `auth_flow.test.js`, `feed.test.js`, `moderation.test.js`) más auditoría autenticada de privacidad `whatsapp_audit.js` (15 escenarios entre visitante, `ROL02`, `ROL03` y `ROL04`) contra `mural_maz_lince_test` en puerto `5433`.
-3. **Pruebas automatizadas y build de frontend (`npm test`, `npm run lint`, `npm run build`):** 8 suites con Vitest + React Testing Library (`jsdom`) en `frontend/src/tests/` (27 tests), ESLint (Airbnb) y compilación de producción (`vite build`).
+3. **Pruebas automatizadas y build de frontend (`npm test`, `npm run lint`, `npm run build`):** 9 suites con Vitest + React Testing Library (`jsdom`) en `frontend/src/tests/` (30 tests), ESLint (Airbnb) y compilación de producción (`vite build`).
 
 ### 8.2. Casos de prueba y resultados
-- **Backend unitario e integración:** verifican registro transaccional y rollback ante fallos de BD, anti-enumeración en `/auth/login/check`, límites de 5 proyectos activos, umbral de intención en likes/métricas, reportes duplicados (`409`), resolución de categorías por nombre/ID, moderación con `bad-words` y timeout de Vision API, shadowban + restauración 48 h y ausencia de `whatsapp_number` en respuestas públicas.
-- **Frontend (`Vitest + Testing Library`):** 8 suites / 27 pruebas en verde verificando `ApiClient`, `AuthContext`, `NotificationContext`, `PrivateRoute`, `StarRating`, `LikeButton`, `ReportModal`, `AnnouncementCard`, `Login` y `AnnouncementDetail`, además de `eslint` sin errores y `vite build` exitoso (90 módulos compilados).
+- **Backend unitario e integración:** verifican registro transaccional y rollback ante fallos de BD, anti-enumeración en `/auth/login/check`, límites de 5 proyectos activos, umbral de intención en likes/métricas y series analíticas por ventana temporal, reportes duplicados (`409`), resolución de categorías por nombre/ID, moderación con `bad-words` y timeout de Vision API, shadowban + restauración 48 h y ausencia de `whatsapp_number` en respuestas públicas.
+- **Frontend (`Vitest + Testing Library`):** 9 suites / 30 pruebas en verde verificando `ApiClient`, `AuthContext`, `NotificationContext`, `PrivateRoute`, `StarRating`, `LikeButton`, `ReportModal`, `AnnouncementCard`, `AnalyticsPanel`, `Login` y `AnnouncementDetail`, además de `eslint` sin errores y `vite build` exitoso (91 módulos compilados).
 - **Verificación en producción (Railway):** `GET https://muralmazlince.up.railway.app/health` respondió `HTTP 200` con `status: "ok"` y `dbConnected: true`; esquema y semillas inicializados y administrador aprovisionado mediante `admin:bootstrap`.
 
 ### 8.3. Incidencias y acciones correctivas
@@ -270,7 +270,7 @@ Se liberó **Mural Maz Lince `v1.0.0`**, cumpliendo todos los objetivos específ
 
 ### 9.3. Limitaciones y oportunidades de mejora
 1. **Pruebas E2E en navegador real:** incorporar flujos extremo a extremo con Playwright para complementar las suites de Jest, Supertest y Vitest ya integradas en `.github/workflows/ci.yml`.
-2. **Escalabilidad y analíticas:** implementar caché en memoria (`ADR-08`) si crece la concurrencia y gráficas históricas de métricas por proyecto.
+2. **Escalabilidad:** implementar caché en memoria (`ADR-08`) si crece significativamente la concurrencia de lectura del feed público.
 
 ---
 

@@ -14,7 +14,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 ### Nivel 1 — Pruebas Unitarias (`backend/tests/unit/`)
 - **Herramienta y comando:** `npm test` en `backend/` (`jest tests/unit --runInBand --passWithNoTests --coverage`).
 - **Objetivo:** Verificar lógica pura y servicios críticos sin depender de base de datos ni red.
-- **Suites existentes (8 archivos):**
+- **Suites existentes (9 archivos):**
 
 | Archivo | Módulo cubierto |
 | --- | --- |
@@ -23,6 +23,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 | `cloudinaryCleanup.test.js` | `src/services/storageService.js` (`deleteManyFromCloudinary`), `projectController.js` y `authController.js` (limpieza de logos, avatares e imágenes en cascada/rollback) |
 | `dhash.test.js` | `src/utils/dhash.js` y `src/utils/hammingDistance.js` (con buffers generados por `sharp`) |
 | `interactionService.test.js` | `src/services/interactionService.js` (`isAccidental`, umbral de 5000 ms) |
+| `metricsService.test.js` | `src/services/metricsService.js` (`normalizeAnalyticsWindow`, `getProjectMetrics`, `getEntrepreneurAnalytics` con series temporales, comparativa y distribución 1★–3★) |
 | `testDatabaseGuard.test.js` | `tests/helpers/testDatabase.js` (`assertTestDatabase`, `isTestDatabaseUrl`) |
 | `whatsappAudit.test.js` | `tests/security/whatsapp_audit.js` (extracción de cookies `HttpOnly`, inspección recursiva `whatsapp_number` vs. `wa.me` y ejecución completa sobre 15 verificaciones) |
 | `whatsappLink.test.js` | `src/services/whatsappLinkService.js` (`generateWaLink`) |
@@ -43,10 +44,11 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
 
 ### Nivel 3 — Pruebas Automatizadas de Frontend (`frontend/src/tests/`) y Seguridad
 - **Herramienta y comandos en `frontend/`:** `npm test` (`vitest run`), `npm run test:coverage` (`vitest run --coverage`), `npm run lint` (ESLint 8 + Airbnb) y `npm run build` (Vite 7).
-- **Suites de Frontend existentes (8 archivos, 27 casos de prueba):**
+- **Suites de Frontend existentes (9 archivos, 30 casos de prueba):**
 
 | Archivo | Componentes / Módulos cubiertos |
 | --- | --- |
+| `AnalyticsPanel.test.jsx` | `AnalyticsPanel.jsx` (estado vacío, gráfica SVG de tendencia 7/14/30 días, barras comparativas por proyecto y distribución porcentual 1★–3★). |
 | `api.test.js` | `src/services/api.js` (`credentials: 'include'`, manejo de `FormData`, paginación por cursor, propagación `409`, rate limit `429` y saneamiento HTML `502`). |
 | `contexts.test.jsx` | `AuthContext` (`/auth/me`, `login`, `logout`, roles) y `NotificationContext` (carga y persistencia `markAsRead` / `markAllAsRead`). |
 | `PrivateRoute.test.jsx` | `PrivateRoute.jsx` (estado de carga, redirección de visitantes a `/login` y control de acceso por rol). |
@@ -69,7 +71,7 @@ Este documento describe la estrategia real de pruebas implementada en Mural Maz 
   - `npm run test:security` — levanta la API efímera contra `mural_maz_lince_test`, autentica los 3 roles y ejecuta las 15 verificaciones de privacidad de WhatsApp (`MET-07`).
   - `npm run lint` — ESLint (`airbnb-base`).
 - Comandos reales desde `frontend/` (integrados también en `.github/workflows/ci.yml`):
-  - `npm test` — ejecuta las 8 suites con Vitest + React Testing Library (`jsdom`).
+  - `npm test` — ejecuta las 9 suites con Vitest + React Testing Library (`jsdom`).
   - `npm run test:coverage` — reporte de cobertura V8.
   - `npm run lint` — ESLint (`airbnb` + `react-hooks`).
   - `npm run build` — empaquetado de producción con Vite 7.
